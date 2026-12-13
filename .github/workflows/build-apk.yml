@@ -35,9 +35,12 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
-      - uses: android-actions/setup-android@v3
+      - name: Use preinstalled Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null || true
 
       - name: Prepare signing key
         env:
@@ -90,7 +93,7 @@ jobs:
           APP_NAME=$(basename "$GITHUB_REPOSITORY")
           mkdir -p /tmp/wrap && cd /tmp/wrap
           npm init -y >/dev/null
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           mkdir -p www && cp -r $GITHUB_WORKSPACE/* www/ 2>/dev/null || true
           rm -rf www/.github
           npx cap init "$APP_NAME" "com.lexora.$(echo $APP_NAME | tr -cd 'a-zA-Z0-9' | tr 'A-Z' 'a-z')" --web-dir=www
